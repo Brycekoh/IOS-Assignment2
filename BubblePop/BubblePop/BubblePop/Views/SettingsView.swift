@@ -34,6 +34,19 @@ struct SettingsView: View {
         )
     }
     
+    // Slider ranges as Doubles, computed once from the VM's Int ranges.
+    // Pulled out as properties so the Slider call sites stay short and
+    // single-line — Xcode's parser handles long ranges across lines poorly.
+    private var gameTimeSliderRange: ClosedRange<Double> {
+        let r = GameSettingsViewModel.gameTimeRange
+        return Double(r.lowerBound)...Double(r.upperBound)
+    }
+    
+    private var maxBubblesSliderRange: ClosedRange<Double> {
+        let r = GameSettingsViewModel.maxBubblesRange
+        return Double(r.lowerBound)...Double(r.upperBound)
+    }
+    
     var body: some View {
         // ScrollView ensures the screen still works on small devices
         // (e.g. iPhone SE) where the sliders would otherwise be clipped.
@@ -50,13 +63,7 @@ struct SettingsView: View {
                         .font(.headline)
                     TextField("Enter your name", text: $settings.playerName)
                         .textFieldStyle(.roundedBorder)
-                        // Autocorrection off is friendlier for names
-                        // like "McDonald" or "van Gogh" which users may
-                        // want to type exactly.
                         .autocorrectionDisabled()
-                    // Inline validation hint — keeps the user informed
-                    // without a disruptive alert. Fades in only when the
-                    // field is empty, so it doesn't nag by default.
                     if settings.playerName.trimmingCharacters(in: .whitespaces).isEmpty {
                         Text("Please enter a name to start — you'll be listed as 'Anonymous' otherwise.")
                             .font(.caption)
@@ -74,12 +81,7 @@ struct SettingsView: View {
                         Text("\(settings.gameTime) seconds")
                             .foregroundStyle(.secondary)
                     }
-                    Slider(
-                        value: gameTimeBinding,
-                        in: Double(GameSettingsViewModel.gameTimeRange.lowerBound)
-                          ...Double(GameSettingsViewModel.gameTimeRange.upperBound),
-                        step: 1
-                    )
+                    Slider(value: gameTimeBinding, in: gameTimeSliderRange, step: 1)
                 }
                 
                 // MARK: - Max bubbles slider (CF 5)
@@ -92,18 +94,11 @@ struct SettingsView: View {
                         Text("\(settings.maxBubbles)")
                             .foregroundStyle(.secondary)
                     }
-                    Slider(
-                        value: maxBubblesBinding,
-                        in: Double(GameSettingsViewModel.maxBubblesRange.lowerBound)
-                          ...Double(GameSettingsViewModel.maxBubblesRange.upperBound),
-                        step: 1
-                    )
+                    Slider(value: maxBubblesBinding, in: maxBubblesSliderRange, step: 1)
                 }
                 
                 // MARK: - Motion toggle (EF 1)
                 
-                // Reusable LabeledToggleRow, bound to the shared settings
-                // property. Same @Binding pattern as week 8's FavoriteButton.
                 LabeledToggleRow(
                     isOn: $settings.motionEnabled,
                     title: "Moving Bubbles",
